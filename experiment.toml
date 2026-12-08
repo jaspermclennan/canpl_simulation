@@ -1,0 +1,10 @@
+training_seasons = [2023, 2024]
+evaluation_season = 2025
+replications = 1000
+seed = 446
+prior_matches = 8.0
+
+[weights]
+goal = 1.0
+yellow_card = 0.10
+red_card = 0.75
