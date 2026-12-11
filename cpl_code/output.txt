@@ -1,0 +1,28 @@
+Training: 224 matches, home mean 1.357, away mean 1.219
+
+Chi-square goodness of fit (2023-24 goals vs Poisson)
+  Home: lambda=1.357  observed=[50, 83, 57, 29, 5]  expected=[57.7, 78.2, 53.1, 24.0, 11.0]  chi2=5.88  df=3  p=0.118
+  Away: lambda=1.219  observed=[63, 87, 48, 18, 8]  expected=[66.2, 80.7, 49.2, 20.0, 7.9]  chi2=0.87  df=3  p=0.832
+  Correlation home vs away goals: r=-0.053 (p=0.433)
+
+Observed 2025: goals/match 3.00, draw rate 29.5%
+
+Results over R = 1000 replications (95% t confidence intervals)
+  Model A (League average): points MAE 12.48 (12.34-12.62), S=2.24, goals/match 2.57, draw rate 26.6%
+  Model B (Team strength): points MAE 9.17 (9.04-9.30), S=2.11, goals/match 2.58, draw rate 25.7%
+
+Paired difference MAE(A) - MAE(B): 3.31 (95% CI 3.20 to 3.42), S_diff=1.75
+  Replications needed for half-width 0.15: model A: 862
+  Replications needed for half-width 0.15: model B: 763
+
+Model B club points: mean, 95% prediction interval, actual
+  ATO:  43.5  [30, 57]  actual 56  inside: yes
+  CAV:  49.2  [36, 62]  actual 42  inside: yes
+  FOR:  45.5  [32, 59]  actual 58  inside: yes
+  HFX:  38.3  [26, 52]  actual 39  inside: yes
+  PAC:  38.9  [26, 53]  actual 23  inside: NO
+  VAL:  30.2  [18, 44]  actual 26  inside: yes
+  VFC:  26.3  [15, 39]  actual 21  inside: yes
+  YRK:  35.3  [22, 48]  actual 38  inside: yes
+
+Demo match events: [(0.0, 'START'), (3.8, 'HOME_GOAL'), (4.5, 'AWAY_GOAL'), (17.6, 'HOME_GOAL'), (23.0, 'AWAY_GOAL'), (32.2, 'AWAY_GOAL'), (38.7, 'AWAY_GOAL'), (53.8, 'HOME_GOAL'), (90.0, 'END')]
