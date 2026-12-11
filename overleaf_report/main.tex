@@ -7,7 +7,7 @@
 
 \title{Discrete-Event Simulation of the Canadian Premier League Regular Season\\[4pt]
 \large CSC 446 Course Project}
-\author{Jasper McLennan \and Arda [Berktin]}
+\author{Jasper McLennan \and Arda Berktin}
 \date{December 2026}
 
 \begin{document}
@@ -150,15 +150,16 @@ never saw.
 
 \begin{table}[H]
   \centering
-  \caption{Simulated 2025 season, $R=1{,}000$ replications (95\% CI for the mean points MAE).}
+  \caption{Mean performance across 1,000 simulated 2025 seasons per model,
+    with 95\% Student-$t$ confidence intervals (\hyperref[sec:files]{per-run data}).}
   \label{tab:results}
   \begin{tabular}{lccc}
     \toprule
-    Model & Points MAE & Goals/match & Draw rate \\
+    Measure & A: League average & B: Team strength & Observed 2025 \\
     \midrule
-    A: League average & 12.48 (12.34--12.62) & 2.57 & 26.6\% \\
-    B: Team strength  & \phantom{0}9.17 (9.04--9.30) & 2.58 & 25.7\% \\
-    Observed 2025     & -- & 3.00 & 29.5\% \\
+    Points MAE      & 12.48 (12.34--12.62) & 9.17 (9.04--9.30)     & ---   \\
+    Goals per match & 2.571 (2.561--2.580) & 2.575 (2.566--2.584) & 3.000 \\
+    Draw rate (\%)  & 26.59 (26.34--26.85) & 25.72 (25.46--25.98) & 29.46 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -216,8 +217,8 @@ club is off by about 9 points, and the intervals in Figure~\ref{fig:clubs} are w
 $\pm 13$ points). A large part of the final table is therefore down to chance in a 28-match
 season, even with a correct model.
 
-Both models fall short of the observed 2025 goals per match (2.58 vs 3.00) and draw rate
-(25.7\% vs 29.5\%). The goal gap reflects 2025 being a higher-scoring season than 2023--24
+Both models fall short of the observed 2025 averages of 3.00 goals per match and 29.46\% drawn
+matches (Table~\ref{tab:results}). The goal gap reflects 2025 being a higher-scoring season than 2023--24
 (2.61 and 2.54 goals per match). Independent Poisson scoring is also known to produce too few
 draws.
 
@@ -240,8 +241,14 @@ and conceding rates on 2023--24 cuts the error in 2025 final points from 12.5 to
 statistically significant improvement found using common random numbers and paired confidence
 intervals.
 
-\section*{Code}
-The simulation is in \texttt{cpl\_sim.py} (Python, using \texttt{heapq} for the future event list)
-and reproduces every number and figure in this report.
+\section*{Code and per-run data}
+\label{sec:files}
+Running \texttt{python cpl\_sim.py} from the \nolinkurl{cpl_code/} directory prints
+the simulation summary and generates the four figures.
+
+The data for Table~\ref{tab:results} are in
+\href{https://github.com/jaspermclennan/canpl_simulation/blob/9d15639ee8a86e13023a11f847746bf8db6f2acf/output/cpl-review/replication-results.csv}{\nolinkurl{output/cpl-review/replication-results.csv}}.
+Each row records one simulated season, including the model, replication index,
+all three measures, and each club's final points. The CSV stores the draw rate as a fraction.
 
 \end{document}
