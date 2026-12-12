@@ -31,8 +31,9 @@ SEED = 446          # root seed (reproducibility)
 R = 1000            # replications
 MATCH_LEN = 90.0    # minutes
 SHRINK = 8          # prior matches used to shrink team ratios toward the league mean
-DATA = "data"
-OUT = "figures"
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data")
+OUT = os.path.join(HERE, "figures")
 os.makedirs(OUT, exist_ok=True)
 
 

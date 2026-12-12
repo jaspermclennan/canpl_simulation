@@ -1,0 +1,8 @@
+__pycache__/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.out
+*.synctex.gz
+cpl_code/figures/
