@@ -34,7 +34,9 @@ SHRINK = 8          # prior matches used to shrink team ratios toward the league
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 OUT = os.path.join(HERE, "figures")
+DATA_OUT = os.path.join(HERE, "..", "output")   # within- and across-replication data
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(DATA_OUT, exist_ok=True)
 
 
 # ---------------------------------------------------------------- data
@@ -110,8 +112,10 @@ def simulate_match(lam_home, lam_away, rng_home, rng_away, log=None):
 
 
 # ---------------------------------------------------------------- one season
-def simulate_season(model, rep):
-    """Plays every 2025 fixture once. Returns points per team, goals per match, draw share."""
+def simulate_season(model, rep, log=None):
+    """Plays every 2025 fixture once. Returns points per team, goals per match, draw share.
+    If log is a list, within-replication data is appended to it: one dict per fixture with the
+    score, every goal event (time, team) and the running points table after that fixture."""
     points = dict.fromkeys(TEAMS, 0)
     total_goals = draws = 0
     for i, m in enumerate(test.itertuples()):
@@ -119,7 +123,8 @@ def simulate_season(model, rep):
         rng_h = random.Random(f"{SEED}-{rep}-{i}-home")
         rng_a = random.Random(f"{SEED}-{rep}-{i}-away")
         lh, la = match_rates(m.home, m.away, model)
-        hg, ag = simulate_match(lh, la, rng_h, rng_a)
+        events = [] if log is not None else None
+        hg, ag = simulate_match(lh, la, rng_h, rng_a, events)
         total_goals += hg + ag
         if hg > ag:
             points[m.home] += 3
@@ -129,7 +134,47 @@ def simulate_season(model, rep):
             points[m.home] += 1
             points[m.away] += 1
             draws += 1
+        if log is not None:
+            log.append({"fixture": i + 1, "home": m.home, "away": m.away, "lam_home": lh, "lam_away": la,
+                        "home_goals": hg, "away_goals": ag, "events": events, "points": dict(points)})
     return np.array([points[t] for t in TEAMS]), total_goals / len(test), draws / len(test)
+
+
+def save_data(results, actual):
+    """Writes the across-replication and within-replication data files to output/."""
+    # Across replications: one row per simulated season (model, replication)
+    rows = []
+    for model in ("A", "B"):
+        res = results[model]
+        for rep in range(R):
+            row = {"model": model, "root_seed": SEED, "replication_index": rep,
+                   "points_mae": res["mae"][rep], "goals_per_match": res["goals"][rep],
+                   "draw_rate_fraction": res["draw"][rep]}
+            row.update({f"points_{t}": int(res["pts"][rep][j]) for j, t in enumerate(TEAMS)})
+            rows.append(row)
+    os.makedirs(os.path.join(DATA_OUT, "cpl-review"), exist_ok=True)
+    pd.DataFrame(rows).to_csv(os.path.join(DATA_OUT, "cpl-review", "replication-results.csv"), index=False)
+
+    # Within one replication (replication 0, both models): every match, every goal event,
+    # and how the points table evolves fixture by fixture
+    matches, events = [], []
+    for model in ("A", "B"):
+        log = []
+        simulate_season(model, 0, log)
+        for f in log:
+            row = {"model": model, "replication_index": 0, "fixture": f["fixture"], "home": f["home"],
+                   "away": f["away"], "lambda_home": round(f["lam_home"], 4), "lambda_away": round(f["lam_away"], 4),
+                   "home_goals": f["home_goals"], "away_goals": f["away_goals"]}
+            row.update({f"points_after_{t}": f["points"][t] for t in TEAMS})
+            matches.append(row)
+            for t, ev, sh, sa in f["events"]:
+                events.append({"model": model, "replication_index": 0, "fixture": f["fixture"],
+                               "home": f["home"], "away": f["away"], "clock_min": round(float(t), 3),
+                               "event": ev, "home_score": sh, "away_score": sa})
+    pd.DataFrame(matches).to_csv(os.path.join(DATA_OUT, "within_replication_matches.csv"), index=False)
+    pd.DataFrame(events).to_csv(os.path.join(DATA_OUT, "within_replication_events.csv"), index=False)
+    print("\nSaved data to output/: cpl-review/replication-results.csv (across replications), "
+          "within_replication_matches.csv and within_replication_events.csv (within replication 0)")
 
 
 def t_interval(x, alpha=0.05):
@@ -205,6 +250,7 @@ def main():
         inside = "yes" if lo <= actual[i] <= hi else "NO"
         print(f"  {t}: {pts[:, i].mean():5.1f}  [{lo:.0f}, {hi:.0f}]  actual {actual[i]}  inside: {inside}")
 
+    save_data(results, actual)
     make_figures(results, actual)
 
 

@@ -25,4 +25,6 @@ Model B club points: mean, 95% prediction interval, actual
   VFC:  26.3  [15, 39]  actual 21  inside: yes
   YRK:  35.3  [22, 48]  actual 38  inside: yes
 
+Saved data to output/: cpl-review/replication-results.csv (across replications), within_replication_matches.csv and within_replication_events.csv (within replication 0)
+
 Demo match events: [(0.0, 'START'), (3.8, 'HOME_GOAL'), (4.5, 'AWAY_GOAL'), (17.6, 'HOME_GOAL'), (23.0, 'AWAY_GOAL'), (32.2, 'AWAY_GOAL'), (38.7, 'AWAY_GOAL'), (53.8, 'HOME_GOAL'), (90.0, 'END')]
