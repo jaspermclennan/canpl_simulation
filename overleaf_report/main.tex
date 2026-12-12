@@ -8,7 +8,7 @@
 \title{Discrete-Event Simulation of the Canadian Premier League Regular Season\\[4pt]
 \large CSC 446 Course Project}
 \author{Jasper McLennan \and Arda Berktin}
-\date{December 2026}
+\date{December 11, 2026}
 
 \begin{document}
 \maketitle
@@ -86,6 +86,7 @@ the Wikipedia season pages. For every club and season, the games played, goals f
 and points rebuilt from the match results agree exactly with the published league table.
 The 2023--24 seasons (224 matches) are the training data. The 2025 season is used only as the
 fixture list and to measure error.
+The match list was also checked against the official CPL match feed (Opta data, \texttt{data/*-matches.json}): after removing playoff matches, all 336 regular-season results are identical.
 
 \subsection{Distribution and parameter estimates}
 In training, home sides averaged $\hat\mu_H = 1.357$ goals and away sides $\hat\mu_A = 1.219$.
@@ -232,7 +233,7 @@ draws.
 \paragraph{Future work.} Natural extensions are state-dependent events (red cards that remove a
 player and change the rates, or a different rate when the score is level late in a match), a
 non-stationary Poisson process with a time-varying rate $\lambda(t)$, and testing the models on
-more seasons.
+more seasons. Another next step we could consider is to train on 2023--25 seasons and test on the completed 2026 season, which also tests how the model handles a new club with no history (FC Supra du Qu\'ebec). It is for this reason of the added new club that we decided to look at only seasons prior to 2026.
 
 \section{Conclusion}
 A discrete-event model of goals as Poisson arrivals, processed through a future event list over
